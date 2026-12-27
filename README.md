@@ -2,7 +2,7 @@
 
 An end-to-end machine learning pipeline that forecasts compilation CPU execution time (`cpu_time` in milliseconds) for incoming commits in the `bazelbuild/bazel` repository prior to build execution.
 
-This implementation modernizes the legacy Stanford CS229 baseline (deprecated `tf.estimator.LinearRegression`) into a multimodal Keras Functional neural network and tree-based ensemble (`HistGradientBoosting`), integrating continuous Git churn telemetry to overcome categorical informational bottlenecks.
+This implementation modernizes the legacy Stanford CS229 baseline (deprecated `tf.estimator.LinearRegression`) into a multimodal Keras Functional neural network and tree-based ensemble (`HistGradientBoosting`), integrating continuous Git churn telemetry to test whether commit churn adds predictive signal.
 
 ---
 
@@ -72,7 +72,7 @@ Models were evaluated on an identical split (300 train / 100 validation / 100 te
 
 ### Key Findings
 
-1. **Breaking the Categorical Limit:** Using only categorical labels bounds achievable test performance at **6,591.02 ms** (the Categorical Floor). `HistGradientBoosting` (6,587.46 ms) surpasses this boundary, while the Keras Hybrid NN (6,598.51 ms) outperforms the naive mean (6,618 ms) and approaches it, suggesting that continuous Git churn metrics provide real predictive signal.
+1. **Small gain from churn features:** `HistGradientBoosting` has the lowest test RMSE (6,587.46 ms), only about 0.5% below predicting the mean (6,618 ms) and 1.9% below the legacy baseline. The Keras network (6,598.51 ms) does not beat the categorical lookup (6,591.02 ms). With 100 test samples and one split, these differences may not be meaningful.
 2. **Early Stopping Protection:** The training loop utilizes `EarlyStopping(monitor='val_loss', patience=10, restore_best_weights=True)`. Training halted at **Epoch 11**, restoring optimal generalization weights from Epoch 1 (`val_loss: 10.6639`) before the network could overfit the 300-sample training partition.
 
 ---
@@ -102,8 +102,8 @@ Models were evaluated on an identical split (300 train / 100 validation / 100 te
 ### Environment Setup
 
 ```bash
-git clone https://github.com/RishiB064/bazel-build-predictor.git
-cd bazel-build-predictor
+git clone https://github.com/RishiB064/Bazel-Prediction.git
+cd Bazel-Prediction
 
 python3 -m venv venv
 source venv/bin/activate
